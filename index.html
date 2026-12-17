@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Try a MarsShield release decision with sample Trivy findings. Explore the dashboard, GitHub Action and measured queue retries."><title>MarsShield · Release review demo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f6f5ff;background:#0c0d13;font:16px/1.55 system-ui,sans-serif}main,header{width:min(1190px,93%);margin:auto}header,nav,.line{display:flex;align-items:center;gap:20px;flex-wrap:wrap}header{padding:24px 0;border-bottom:1px solid #292a38}header strong{font-size:22px;margin-right:auto;letter-spacing:-.7px}b,a{color:#b69cff}a{text-underline-offset:4px}h1{font-size:clamp(34px,5vw,62px);letter-spacing:-.055em;line-height:1.04;margin:36px 0 15px}p,small{color:#b6b8c9}p{max-width:760px}button{font:inherit;border:1px solid #343546;background:#1a1b25;color:#eeedf6;padding:10px 15px;border-radius:8px;cursor:pointer}button:hover,button[aria-pressed=true]{background:#6645d5;border-color:#9678ff}section{border:1px solid #2f3040;background:#14151d;border-radius:16px;padding:24px;margin:28px 0}section h2{margin:0;font-size:20px}output{color:#ff8796;font-weight:650}nav{gap:8px;margin:18px 0}img,video{width:100%;display:block;border:1px solid #30303e;border-radius:12px}figure{margin:0}figcaption{padding:12px 0;color:#b8bacc}footer{margin:44px 0;color:#9596a9}summary{cursor:pointer;font-size:21px;padding:12px 0}details{margin:22px 0}code{color:#c5b3ff}button:disabled{opacity:.55;cursor:default}@media(max-width:650px){body{font-size:14px}header{gap:12px}section{padding:16px}button{padding:9px 11px}.line{gap:12px}}
+</style>
+<header><strong><b>◈</b> MarsShield</strong><a href="#film">60s video</a><a href="https://github.com/MarselOtska/marsshield-action">GitHub Action ↗</a></header>
+<main><h1>Can this release ship?</h1><p>Review a critical dependency finding, apply a simulated patch and rerun the release gate. This sandbox uses fictional reports. It sends no uploads and resets on refresh.</p>
+<section><div class="line"><h2>api-gateway</h2><code id="version">v2.12.0</code><output id="status" aria-live="polite">Blocked · 1 critical</output></div><p id="reason">The scan found a critical issue in demo-lib 1.0.0. Policy blocks critical, high and unrated findings.</p><div class="line"><button id="patch">Apply sample patch</button><button id="run" disabled>Rerun gate</button><button id="reset">Reset</button></div></section>
+<h2>Explore the dashboard</h2><small>Interactive walkthrough using captured screens. Select a step to inspect it.</small>
+<nav id="tabs" aria-label="Tour steps"></nav><figure><a id="zoom" href="docs/overview.png"><img id="screen" alt="MarsShield dashboard" src="docs/overview.png" width="1440" height="960" style="height:auto"></a><figcaption id="caption" aria-live="polite"></figcaption></figure>
+<h2 id="film">From scan to release in 60 seconds</h2><video controls playsinline muted preload="none" poster="docs/overview.png" src="docs/marsshield.mp4"></video>
+<details open><summary>Architecture</summary><img src="docs/architecture.svg" alt="A GitHub Action calls the policy API, which archives reports in S3 and sends keys to SQS. A worker stores snapshots via Go in PostgreSQL and exports OpenTelemetry metrics."></details>
+<a href="https://github.com/MarselOtska/MarsShield">Read the engineering notes ↗</a>
+<footer>© 2026 Marsel Otska · Isolated portfolio demo · Private application source</footer></main>
+<script>
+const el=id=>document.getElementById(id)
+const steps={overview:['Overview','Find the three critical issues among 84 open findings.'],findings:['Triage','Filter by severity to identify affected applications.'],detail:['Assignment','Inspect a finding and assign an owner.'],inventory:['SBOM','Explore the package inventory for one service.'],blocked:['Releases','Check which application releases need review.'],metrics:['Telemetry','Local test with emulated AWS services. Five valid deliveries included one duplicate. One malformed message failed three times before entering the dead-letter queue.']}
+for(const [key,[name,text]] of Object.entries(steps)){
+const b=document.createElement('button');b.textContent=name;el('tabs').append(b)
+b.onclick=()=>{for(const t of el('tabs').children)t.setAttribute('aria-pressed',String(t===b));el('screen').src=el('zoom').href='docs/'+key+'.png';el('screen').alt=text;el('caption').textContent=text}
+}
+el('tabs').firstChild.click()
+el('patch').onclick=()=>{el('version').textContent='v2.12.1';el('status').textContent='Awaiting rescan';el('status').style.color='#f5cb70';el('reason').textContent='demo-lib was updated to 1.0.1. A fresh report is required for this release.';el('patch').disabled=true;el('run').disabled=false}
+el('run').onclick=()=>{el('status').textContent='Allowed · 0 blocking findings';el('status').style.color='#55deb3';el('reason').textContent='The new sample scan has one medium finding. Policy allows deployment of v2.12.1. No deployment was triggered.';el('run').disabled=true}
+el('reset').onclick=()=>location.reload()
+</script></html>

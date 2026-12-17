@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="610" viewBox="0 0 1200 610" role="img" aria-labelledby="title description">
+<title id="title">MarsShield release decisions and report processing</title>
+<desc id="description">A trusted workflow sends a scan to the API. The policy returns a decision after durable enqueue. A worker reads the report from object storage, writes to PostgreSQL via Go and exports metrics. Failed messages reach the dead-letter queue after three attempts.</desc>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path fill="#a392ee" d="M0 0L6 3L0 6Z"/></marker></defs>
+<style>text{font-family:Arial,sans-serif;fill:#f4f3fc;font-size:19px;font-weight:600}.sub{fill:#b8bdcf;font-size:15px;font-weight:400}.cap{font-size:13px;letter-spacing:2px;fill:#b29afa}rect{fill:#1b1c29;stroke:#39394e;rx:12}.flow{stroke:#a392ee;stroke-width:2;fill:none;marker-end:url(#arrow)}</style>
+<rect x="1" y="1" width="1198" height="608" style="fill:#0d0e15"/>
+<text x="42" y="53" style="font-size:30px">MarsShield</text><text x="1155" y="51" text-anchor="end" class="cap">LOCAL TEST  /  AWS SERVICES EMULATED</text>
+<text x="42" y="103" class="cap">01   RELEASE GATE</text>
+<g class="flow"><path d="M250 166H327"/><path d="M545 166H622"/><path d="M840 166H917"/><path d="M1025 206V246H144V208"/><path d="M1025 206V345"/><path d="M733 206V347"/><path d="M914 389H845"/><path d="M622 389H549"/><path d="M327 389H254"/><path d="M1025 431V496"/><path d="M733 431V535H550"/></g>
+<rect x="40" y="126" width="210" height="80"/><rect x="330" y="126" width="215" height="80"/><rect x="625" y="126" width="215" height="80"/><rect x="920" y="126" width="235" height="80"/>
+<g text-anchor="middle"><text x="145" y="159">GitHub Actions</text><text x="145" y="184" class="sub">Trivy JSON + SHA</text><text x="437" y="159">Next.js API</text><text x="437" y="184" class="sub">Validate + apply policy</text><text x="733" y="159">S3 archive</text><text x="733" y="184" class="sub">Encrypted scan</text><text x="1037" y="159">SQS</text><text x="1037" y="184" class="sub">Object key</text></g>
+<rect x="274" y="226" width="416" height="40" style="fill:#25203a"/><text x="482" y="251" text-anchor="middle" class="sub">Only an explicit allow lets the deploy job run</text>
+<text x="42" y="318" class="cap">02   ASYNCHRONOUS PROCESSING</text>
+<rect x="40" y="350" width="210" height="80"/><rect x="330" y="350" width="215" height="80"/><rect x="625" y="350" width="215" height="80"/><rect x="917" y="350" width="238" height="80"/>
+<g text-anchor="middle"><text x="145" y="382">Dashboard</text><text x="145" y="407" class="sub">History + findings</text><text x="437" y="382">Go / Chi / pgx</text><text x="437" y="407" class="sub">PostgreSQL snapshots</text><text x="733" y="382">Node worker</text><text x="733" y="407" class="sub">Parse + persist</text><text x="1036" y="382">Message delivery</text><text x="1036" y="407" class="sub">Ack after storage</text>
+<rect x="40" y="498" width="505" height="74"/><text x="293" y="529">OpenTelemetry → Prometheus → Grafana</text><text x="293" y="552" class="sub">Decisions, processing time, retries and failures</text>
+<rect x="917" y="498" width="238" height="74" style="stroke:#9d5369"/><text x="1036" y="529" style="fill:#ff91a6">Dead-letter queue</text><text x="1036" y="552" class="sub">After three attempts</text></g>
+</svg>

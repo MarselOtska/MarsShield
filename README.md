@@ -1,28 +1,36 @@
 # MarsShield
 
-A supply chain security dashboard for developers. Import a CI report, investigate a vulnerability, and see whether the next release meets your security policy.
+**Can this release ship?** MarsShield turns a Trivy report into a decision for the exact commit waiting to deploy. Developers can see what failed, assign a fix and check the next scan before shipping.
 
-![MarsShield dashboard with 12 production apps, 1,847 dependencies, severity breakdown and priority findings](docs/dashboard.png)
+[Try the interactive demo](https://marselotska.github.io/MarsShield/) · [Watch the 60-second walkthrough](https://marselotska.github.io/MarsShield/#film) · [Use the open-source GitHub Action](https://github.com/MarselOtska/marsshield-action)
 
-*The screenshot uses illustrative data.*
+![Sample security overview showing 12 apps, 1,847 dependencies and three critical findings](docs/dashboard.png)
 
-## From a CI report to a release decision
+## From a pull request to a release
 
-- Import Trivy, CycloneDX or Syft JSON through the dashboard or a GitHub Actions step.
-- Explore the package inventory and compare dependencies across releases.
-- Assign a finding, review the recommended fix and record its resolution.
-- Check the release against a severity threshold and export a management summary as PDF.
+1. A trusted workflow sends Trivy JSON with the repository and commit SHA. CycloneDX and Syft inventories are also supported for exploration.
+2. The API checks the scan against a versioned policy. Critical, high and unrated findings block the example deployment job. An inventory alone cannot authorize release.
+3. The connector requires an explicit allow for that commit. Missing credentials, network errors and mismatched responses fail the check.
+4. The worker stores a snapshot for comparison. Developers can review packages, assign findings and export a PDF.
 
-## Engineering and verification
+![MarsShield architecture with a synchronous CI gate, asynchronous processing, PostgreSQL and telemetry](docs/architecture.svg)
 
-The Next.js dashboard uses TanStack Query, Apache ECharts and React Flow. An optional Go service uses Chi and pgx to store snapshots in PostgreSQL.
+## What happened when a message failed?
 
-A Playwright test imports a critical finding, checks that approval is blocked, resolves the finding, approves the release and verifies the package change in a second import. The Go storage service was tested against PostgreSQL 17 in Docker.
+In a local test, five valid submissions produced four distinct PostgreSQL snapshots. One allowed report was submitted twice. The unique delivery key prevented duplicate storage.
 
-This is a prototype. Assignments and approvals are browser-local. The approval flow demonstrates policy decisions and does not block a live deployment. An inventory alone cannot establish that a release is safe.
+I also sent a malformed queue message. The worker failed three times, including two retries. The queue moved that message to the dead-letter queue. OpenTelemetry exported the counters to Prometheus and Grafana.
 
-## Source availability
+![Grafana showing two allowed deliveries, three blocked deliveries, three failed attempts and two redeliveries](docs/metrics.png)
 
-This repository showcases the product. The implementation is private.
+These are local integration measurements using emulated S3 and SQS, a real PostgreSQL container and synthetic reports. They do not measure production traffic. The action was exercised locally against the API. A protected runner and a private endpoint are required for live CI.
 
-Copyright © 2026 Marsel Otska. All rights reserved. No license to reuse or redistribute the original project materials is granted beyond applicable law and GitHub’s terms.
+## Built with
+
+Go · Chi · pgx · PostgreSQL · Next.js · Node.js · AWS SDK · OpenTelemetry · Prometheus · Grafana · Playwright
+
+The public site is a self-contained release simulation and screenshot tour. The application source and ingestion service are private. The [connector](https://github.com/MarselOtska/marsshield-action) is MIT licensed separately. Dashboard assignments are browser-local and cannot override CI policy.
+
+#DevSecOps #PlatformEngineering #GoLang #GitHubActions #SupplyChainSecurity #SBOM #OpenTelemetry
+
+Copyright © 2026 Marsel Otska. All rights reserved for the original showcase materials, subject to applicable law and GitHub’s terms.
